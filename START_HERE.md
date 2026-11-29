@@ -40,6 +40,28 @@ python3 -m unittest -v test_public_engine.py test_lease_proof.py
 
 Read [PUBLIC_ENGINE.md](./demos/chat-long-turn-continuity/PUBLIC_ENGINE.md) for the explicit lease and external-effect safety contract. The installed package is a public demo, not the private runtime.
 
+### Windows (PowerShell, Python 3.10+)
+
+> **Note:** The PowerShell commands below are **unverified** on a live Windows machine (authored from a Linux environment).
+
+```powershell
+git clone https://github.com/paper-daemon/AgentLink.git
+Set-Location AgentLink\demos\chat-long-turn-continuity
+py -3 -m pip install -e .
+py -3 run_demo.py
+py -3 -m unittest -v test_continuity_demo.py test_public_engine.py test_lease_proof.py
+```
+
+If you prefer not to install the editable package, set `PYTHONPATH` in your PowerShell session instead:
+
+```powershell
+$env:PYTHONPATH = (Get-Location).Path
+py -3 examples\hello_engine.py
+py -3 -m unittest -v test_public_engine.py test_lease_proof.py
+```
+
+> **Windows file-permission notice:** POSIX `0600` permission checks do not enforce Windows ACLs. Always store SQLite state and demo artifacts inside a user-private directory.
+
 ### Alternative: a very small simulator
 
 ```bash
