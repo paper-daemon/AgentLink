@@ -1,11 +1,22 @@
-"""Tests for the Job Queue + Leases demo."""
+"""Tests for the Job Queue + Leases demo.
 
+The demo module is named queue.py, which collides with the standard
+library ``queue`` module: once anything (pytest included) has imported
+the stdlib one, ``import queue`` never reaches this directory. Load the
+demo by file path instead, the same way test_evaluate.py does.
+"""
+
+import importlib.util
 import tempfile
 import unittest
 from datetime import timedelta
 from pathlib import Path
 
-import queue as qmod
+MODULE_PATH = Path(__file__).with_name("queue.py")
+SPEC = importlib.util.spec_from_file_location("job_queue_demo", MODULE_PATH)
+qmod = importlib.util.module_from_spec(SPEC)
+assert SPEC.loader is not None
+SPEC.loader.exec_module(qmod)
 
 
 class QueueTest(unittest.TestCase):

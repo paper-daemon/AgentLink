@@ -1,4 +1,5 @@
 from pathlib import Path
+import subprocess
 import sys
 import unittest
 
@@ -93,6 +94,34 @@ class InterruptedEffectRecoveryTests(unittest.TestCase):
         receipt, decision = simulate_interrupted_effect("payment-webhook", interrupted_at_boundary=False)
         self.assertEqual(receipt.state, ReceiptState.NOT_STARTED)
         self.assertEqual(decision, RecoveryDecision.RETRY)
+
+
+class CliSmokeTests(unittest.TestCase):
+    """Subprocess smoke tests for the standalone receipt-replay-simulator CLI.
+
+    Note: This local simulation verifies the demo's state-to-decision output
+    only; it does not prove actual external API delivery, network idempotency,
+    or downstream side-effect state in production.
+    """
+
+    def test_demo_entrypoint_prints_expected_recovery_outcomes(self):
+        demo_path = Path(__file__).resolve().parent / "demo.py"
+        result = subprocess.run(
+            [sys.executable, str(demo_path)],
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+        out = result.stdout
+        self.assertIn("receipt=completed", out)
+        self.assertIn("decision=skip_already_completed", out)
+        self.assertIn("receipt=not_started", out)
+        self.assertIn("decision=retry", out)
+        self.assertIn("receipt=uncertain", out)
+        self.assertIn("decision=reconcile_manually", out)
+        self.assertIn("context=interrupted_after_boundary", out)
 
 
 if __name__ == "__main__":
